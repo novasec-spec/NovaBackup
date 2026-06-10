@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>NovaSec Passkey Login</title>
+
+  <style>
+    body {
+      background: #020617;
+      color: white;
+      font-family: Arial;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .box {
+      background: #0f172a;
+      padding: 30px;
+      border-radius: 16px;
+      width: 320px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      background: #1e293b;
+      border: none;
+      color: white;
+      border-radius: 10px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #16a34a;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>🔑 Passkey Login</h2>
+
+  <input
+    id="email"
+    type="email"
+    placeholder="Enter Email"
+  />
+
+  <button onclick="loginPasskey()">
+    Continue with Passkey
+  </button>
+</div>
+
+<script type="module">
+
+import {
+  startAuthentication
+} from "https://cdn.jsdelivr.net/npm/@simplewebauthn/browser/+esm";
+
+async function loginPasskey() {
+
+  const email =
+    document.getElementById("email").value;
+
+  try {
+
+    // STEP 1 → get challenge
+    const optionsRes = await fetch(
+      "http://127.0.0.1:5000/passkey/login/options",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          email,
+        }),
+      }
+    );
+
+    const options = await optionsRes.json();
+
+    // STEP 2 → authenticate
+    const credential =
+      await startAuthentication(options);
+
+    // STEP 3 → verify
+    const verifyRes = await fetch(
+      "http://127.0.0.1:5000/passkey/login/verify",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          email,
+          credential,
+        }),
+      }
+    );
+
+    const data = await verifyRes.json();
+
+    if (data.token) {
+
+      // redirect back to app
+      window.location.href =
+        `novasec://oauth-success?token=${data.token}`;
+    }
+
+  } catch (e) {
+
+    alert("Passkey login failed");
+
+    console.log(e);
+  }
+}
+
+window.loginPasskey = loginPasskey;
+
+</script>
+
+</body>
+</html>

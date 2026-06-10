@@ -1,0 +1,155 @@
+import express from "express";
+import cors from "cors";
+import axios from "axios";
+import dotenv from "dotenv";
+import moment from "moment";
+
+dotenv.config();
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+const PORT = process.env.PORT || 5000;
+
+/*
+|--------------------------------------------------------------------------
+| Home Route
+|--------------------------------------------------------------------------
+*/
+
+app.get("/", (req, res) => {
+  res.send("M-Pesa Backend Running");
+});
+
+/*
+|--------------------------------------------------------------------------
+| Generate Access Token
+|--------------------------------------------------------------------------
+*/
+
+const generateToken = async () => {
+  try {
+    const auth = Buffer.from(
+      `${process.env.CONSUMER_KEY}:${process.env.CONSUMER_SECRET}`
+    ).toString("base64");
+
+    const response = await axios.get(
+      "https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials",
+      {
+        headers: {
+          Authorization: `Basic ${auth}`,
+        },
+      }
+    );
+
+    return response.data.access_token;
+  } catch (error) {
+    console.log(error.response?.data || error.message);
+  }
+};
+
+/*
+|--------------------------------------------------------------------------
+| STK PUSH ROUTE
+|--------------------------------------------------------------------------
+*/
+
+app.post("/stkpush", async (req, res) => {
+  try {
+    const { phone, amount } = req.body;
+
+    /*
+    |--------------------------------------------------------------------------
+    | Generate Timestamp
+    |--------------------------------------------------------------------------
+    */
+
+    const timestamp = moment().format("YYYYMMDDHHmmss");
+
+    /*
+    |--------------------------------------------------------------------------
+    | Generate Password
+    |--------------------------------------------------------------------------
+    */
+
+    const password = Buffer.from(
+      `${process.env.BUSINESS_SHORT_CODE}${process.env.PASSKEY}${timestamp}`
+    ).toString("base64");
+
+    /*
+    |--------------------------------------------------------------------------
+    | Generate Token
+    |--------------------------------------------------------------------------
+    */
+
+    const token = await generateToken();
+
+    /*
+    |--------------------------------------------------------------------------
+    | STK Push Request
+    |--------------------------------------------------------------------------
+    */
+
+    const response = await axios.post(
+      "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
+      {
+        BusinessShortCode: process.env.BUSINESS_SHORT_CODE,
+        Password: password,
+        Timestamp: timestamp,
+        TransactionType: "CustomerPayBillOnline",
+        Amount: amount,
+        PartyA: phone,
+        PartyB: process.env.BUSINESS_SHORT_CODE,
+        PhoneNumber: phone,
+        CallBackURL: process.env.CALLBACK_URL,
+        AccountReference: "TrueVote",
+        TransactionDesc: "Payment",
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    res.json({
+      success: true,
+      data: response.data,
+    });
+  } catch (error) {
+    console.log(error.response?.data || error.message);
+
+    res.status(500).json({
+      success: false,
+      error: error.response?.data || error.message,
+    });
+  }
+});
+
+/*
+|--------------------------------------------------------------------------
+| CALLBACK ROUTE
+|--------------------------------------------------------------------------
+*/
+
+app.post("/callback", (req, res) => {
+  console.log("M-Pesa Callback:");
+  console.log(JSON.stringify(req.body, null, 2));
+
+  res.json({
+    ResultCode: 0,
+    ResultDesc: "Accepted",
+  });
+});
+
+/*
+|--------------------------------------------------------------------------
+| START SERVER
+|--------------------------------------------------------------------------
+*/
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});

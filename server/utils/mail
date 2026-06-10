@@ -1,0 +1,64 @@
+const nodemailer = require("nodemailer");
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  }
+});
+
+const sendOTP = async (email, otp, type = "login") => {
+  const templates = {
+    login: `
+      <div style="background:#0f172a; color:white; padding:40px; border-radius:16px; font-family:sans-serif;">
+        <h1 style="color:#22c55e;">🔐 Secure Login Verification</h1>
+        <p>Your OTP code is:</p>
+        <div style="font-size:48px; font-weight:bold; letter-spacing:8px; margin:30px 0; color:#38bdf8; text-align:center;">
+          ${otp}
+        </div>
+        <p>This code expires in <strong>5 minutes</strong>.</p>
+        <p>If you didn't request this, ignore this email.</p>
+        <hr style="border-color:#334155; margin:30px 0;">
+        <p style="color:#94a3b8; font-size:12px;">Security tip: Never share this OTP with anyone.</p>
+      </div>
+    `,
+    face_register: `
+      <div style="background:#0f172a; color:white; padding:40px; border-radius:16px;">
+        <h1 style="color:#22c55e;">👤 Face ID Registration Request</h1>
+        <p>You requested to register Face ID for:</p>
+        <p style="font-size:20px; margin:20px 0;">${email}</p>
+        <p>Your verification OTP: <strong style="font-size:32px;">${otp}</strong></p>
+        <p>Expires in 5 minutes.</p>
+      </div>
+    `
+  };
+
+  await transporter.sendMail({
+    from: `"Enterprise Auth" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: type === "login" ? "Your Login OTP" : "Face ID Registration OTP",
+    html: templates[type] || templates.login
+  });
+};
+
+const sendSecurityAlert = async (email, alertType, details) => {
+  const alertHtml = `
+    <div style="background:#0f172a; color:white; padding:40px; border-radius:16px;">
+      <h1 style="color:#ef4444;">⚠️ Security Alert</h1>
+      <p><strong>Type:</strong> ${alertType}</p>
+      <p><strong>Details:</strong> ${details}</p>
+      <p><strong>Time:</strong> ${new Date().toISOString()}</p>
+      <p>If this wasn't you, please reset your password immediately.</p>
+    </div>
+  `;
+
+  await transporter.sendMail({
+    from: `"Security Team" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: `Security Alert: ${alertType}`,
+    html: alertHtml
+  });
+};
+
+module.exports = { sendOTP, sendSecurityAlert };

@@ -1,0 +1,9 @@
+# Calculator Pro 2026 Dependencies
+# All dependencies are part of Python standard library
+# No external packages required!
+
+# Minimum Python version: 3.7
+# Required built-in modules:
+# - tkinter (GUI framework)
+# - math (mathematical functions)
+# - datetime (date/time operations)

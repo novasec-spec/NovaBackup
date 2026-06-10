@@ -1,0 +1,32 @@
+import {
+  Routes,
+  Route,
+  Link,
+} from "react-router-dom";
+
+import Dashboard from "./pages/Dashboard";
+import Trade from "./pages/Trade";
+import Portfolio from "./pages/Portfolio";
+import History from "./pages/History";
+
+export default function App() {
+  return (
+    <div className="min-h-screen bg-slate-900 text-white">
+
+      <nav className="p-4 flex gap-4 border-b border-slate-700">
+        <Link to="/">Dashboard</Link>
+        <Link to="/trade">Trade</Link>
+        <Link to="/portfolio">Portfolio</Link>
+        <Link to="/history">History</Link>
+      </nav>
+
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/trade" element={<Trade />} />
+        <Route path="/portfolio" element={<Portfolio />} />
+        <Route path="/history" element={<History />} />
+      </Routes>
+
+    </div>
+  );
+}

@@ -1,0 +1,92 @@
+const express = require("express");
+const cors = require("cors");
+const { exec } = require("child_process");
+const { v4: uuidv4 } = require("uuid");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+const deployments = [];
+
+app.get("/", (req, res) => {
+  res.send("Kenya Cloud Backend Running");
+});
+
+/*
+CREATE WEBSITE CONTAINER
+*/
+app.post("/deploy", (req, res) => {
+  const projectId = uuidv4().slice(0, 8);
+
+  const containerName = `site-${projectId}`;
+
+  const port = Math.floor(Math.random() * 1000) + 3000;
+
+  const command = `
+    docker run -d
+    --name ${containerName}
+    -p ${port}:80
+    nginx
+  `;
+
+  exec(command, (error, stdout, stderr) => {
+    if (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+
+    deployments.push({
+      id: projectId,
+      container: containerName,
+      port,
+      status: "running",
+    });
+
+    res.json({
+      success: true,
+      projectId,
+      containerName,
+      url: `http://YOUR_SERVER_IP:${port}`,
+    });
+  });
+});
+
+/*
+LIST DEPLOYMENTS
+*/
+app.get("/deployments", (req, res) => {
+  res.json(deployments);
+});
+
+/*
+STOP CONTAINER
+*/
+app.post("/stop/:name", (req, res) => {
+  exec(`docker stop ${req.params.name}`, (err) => {
+    if (err) {
+      return res.status(500).send(err.message);
+    }
+
+    res.send("Container stopped");
+  });
+});
+
+/*
+DELETE CONTAINER
+*/
+app.delete("/delete/:name", (req, res) => {
+  exec(`docker rm -f ${req.params.name}`, (err) => {
+    if (err) {
+      return res.status(500).send(err.message);
+    }
+
+    res.send("Container deleted");
+  });
+});
+
+app.listen(5000, () => {
+  console.log("Server running on port 5000");
+});

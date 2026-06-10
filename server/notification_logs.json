@@ -1,0 +1,74 @@
+[
+  {
+    "timestamp": "2026-06-01T05:49:40.252Z",
+    "recipient": "Alice",
+    "status": "failed",
+    "message": "Thinking of you! Hope you're having a wonderful day ✨",
+    "response": {
+      "data": {
+        "status": "ok",
+        "id": "019e81bb-0e65-74a1-979d-ff554c67178d"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-06-01T05:50:12.415Z",
+    "recipient": "Alice",
+    "status": "failed",
+    "message": "Sending you a virtual hug! 🤗",
+    "response": {
+      "data": {
+        "status": "ok",
+        "id": "019e81bb-8c43-70e2-8950-7fae0664b38b"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-06-01T06:06:41.511Z",
+    "recipient": "Alice",
+    "status": "failed",
+    "message": "You're amazing and don't let anyone tell you otherwise! 🌟",
+    "response": {
+      "data": {
+        "status": "ok",
+        "id": "019e81ca-a3d6-768d-b7c7-52ff96b6129e"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-06-01T06:07:11.412Z",
+    "recipient": "Alice",
+    "status": "failed",
+    "message": "Good morning! Just wanted to remind you you're loved ❤️",
+    "response": {
+      "data": {
+        "status": "ok",
+        "id": "019e81cb-18b2-7496-9ea3-4d3dec8f88fe"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-06-01T08:06:26.550Z",
+    "recipient": "Alice",
+    "status": "failed",
+    "message": "Sending you a virtual hug! 🤗",
+    "response": {
+      "data": {
+        "status": "ok",
+        "id": "019e8238-4666-74ae-b96e-78deaad249e1"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-06-01T08:31:40.995Z",
+    "recipient": "Alice",
+    "status": "failed",
+    "message": "Good morning! Just wanted to remind you you're loved ❤️",
+    "response": {
+      "data": {
+        "status": "ok",
+        "id": "019e824f-6197-7159-96d6-5698de83eb94"
+      }
+    }
+  }
+]

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register Passkey</title>
+</head>
+
+<body style="background:#020617;color:white;font-family:Arial;display:flex;justify-content:center;align-items:center;height:100vh">
+
+<div style="background:#0f172a;padding:20px;border-radius:12px;width:300px">
+
+  <h2>🔐 Create Passkey</h2>
+
+  <input id="email" placeholder="Email"
+    style="width:100%;padding:10px;margin-top:10px"/>
+
+  <button onclick="register()" style="width:100%;margin-top:15px;padding:10px;background:green;color:white">
+    Register Passkey
+  </button>
+
+</div>
+
+<script type="module">
+import { startRegistration } from "https://cdn.jsdelivr.net/npm/@simplewebauthn/browser/+esm";
+
+async function register() {
+
+  const email = document.getElementById("email").value;
+
+  // 1. get options
+  const res = await fetch(
+    "http://127.0.0.1:5000/passkey/register/options",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email })
+    }
+  );
+
+  const options = await res.json();
+
+  // 2. create credential
+  const credential = await startRegistration(options);
+
+  // 3. send to backend
+  const verify = await fetch(
+    "http://127.0.0.1:5000/passkey/register/verify",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, credential })
+    }
+  );
+
+  const data = await verify.json();
+
+  if (data.success) {
+    alert("Passkey registered successfully!");
+  } else {
+    alert("Failed");
+  }
+}
+
+window.register = register;
+</script>
+
+</body>
+</html>
