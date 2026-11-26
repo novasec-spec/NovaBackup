@@ -17,3 +17,7 @@ GoogleService-Info.plist
 
 *.log
 dump.rdb
+
+# Local databases (contain user records and secrets)
+*.db
+*.sqlite
